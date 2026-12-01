@@ -67,7 +67,8 @@ release will be refused until `VERSION` is realigned (for example, set
 
 ## Notes
 
-- `gh` calls automatically retry without `GH_TOKEN`/`GITHUB_TOKEN` when they
-  would shadow a working login with "Bad credentials".
+- `gh` calls and `git push` automatically retry without `GH_TOKEN`/`GITHUB_TOKEN`
+  when they would shadow a working login (gh: "Bad credentials", git: "Invalid
+  username or token").
 - The version bump commits directly to `dev` (the release PR then carries it to
   `main`), which keeps the PR self-contained.

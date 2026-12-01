@@ -66,6 +66,22 @@ def require_gh_ok(root: Path, *args: str) -> str:
     return result.stdout.strip()
 
 
+def push(root: Path, *refs: str) -> None:
+    env = os.environ.copy()
+    command = ["git", "-C", str(root), "push", "origin", *refs]
+    result = subprocess.run(command, capture_output=True, text=True, env=env)
+    if result.returncode != 0 and (
+        "Invalid username or token" in result.stderr
+        or "Authentication failed" in result.stderr
+    ):
+        # An invalid GH_TOKEN also breaks git through gh's credential helper.
+        env.pop("GH_TOKEN", None)
+        env.pop("GITHUB_TOKEN", None)
+        result = subprocess.run(command, capture_output=True, text=True, env=env)
+    if result.returncode != 0:
+        fail(f"git push {' '.join(refs)} failed: {result.stderr.strip()}")
+
+
 def load_bump_module(root: Path):
     path = root / ".github/skills/version-bump/bump_version.py"
     if not path.is_file():
@@ -184,11 +200,7 @@ def run_release(root: Path, kind: str) -> None:
     git(root, "add", *paths)
     git(root, "commit", "-m", f"Release {new_version}")
 
-    push = subprocess.run(
-        ["git", "-C", str(root), "push", "origin", "dev"], capture_output=True, text=True
-    )
-    if push.returncode != 0:
-        fail(f"pushing dev failed: {push.stderr.strip()}")
+    push(root, "dev")
 
     existing = gh(root, "pr", "view", "dev", "--json", "number,state", "--jq", ".number,.state")
     if existing.returncode == 0 and "OPEN" in existing.stdout.upper():
@@ -226,13 +238,7 @@ def run_release(root: Path, kind: str) -> None:
     git(root, "fetch", "origin", "main", "--tags")
     target = git(root, "rev-parse", "origin/main")
     git(root, "tag", new_version, target)
-    tagged = subprocess.run(
-        ["git", "-C", str(root), "push", "origin", new_version],
-        capture_output=True,
-        text=True,
-    )
-    if tagged.returncode != 0:
-        fail(f"pushing tag {new_version} failed: {tagged.stderr.strip()}")
+    push(root, new_version)
 
     release_url = require_gh_ok(
         root,
