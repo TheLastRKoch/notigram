@@ -44,5 +44,5 @@ uvicorn main:app --app-dir src --reload --port 8080
 | `TELEGRAM_BOT_TOKEN` | yes      | —            | Bot token from @BotFather            |
 | `TELEGRAM_CHAT_ID`   | no       | —            | Default destination chat             |
 | `PARSE_MODE`         | no       | `Markdown`   | Telegram parse mode                  |
-| `API_KEY`            | yes      | —            | Value expected in `X-API-Key` header |
+| `API_KEY`            | yes      | —            | Value expected in `X-API-Key` header (≥16 chars, non-placeholder) |
 | `API_PORT`           | no       | `8080`       | Host port exposed by docker-compose  |
