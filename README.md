@@ -30,11 +30,15 @@ with a preceding `\` (for example `\# Hey`); with `HTML`, escape `&`, `<` and `>
 
 ## Run locally (dev)
 
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.14 (pinned in
+`.python-version`).
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
-uvicorn main:app --app-dir src --reload --port 8080
+uv sync
+uv run uvicorn main:app --app-dir src --reload --port 8080
 ```
+
+Run the tests with `uv run pytest`.
 
 ## Endpoints
 
