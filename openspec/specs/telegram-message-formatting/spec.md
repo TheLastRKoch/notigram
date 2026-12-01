@@ -8,48 +8,48 @@ Markdown headings, and so delivery does not fail on unescaped characters.
 
 ## Requirements
 
-### Requirement: Title is a bold, uppercase label
+### Requirement: Title is a bold label
 
-The service MUST uppercase the title using Unicode uppercase mapping and render
-it with bold formatting appropriate to the active parse mode. It MUST NOT emit
-Markdown or HTML heading syntax.
+The service MUST render the title with its original casing and bold formatting
+appropriate to the active parse mode. It MUST NOT emit Markdown or HTML heading
+syntax.
 
 #### Scenario: Legacy Markdown title
 
 - **WHEN** `PARSE_MODE` is `Markdown` and the title is `Deploy finished`
-- **THEN** the title line is `*DEPLOY FINISHED*` and the message contains no `#` heading prefix
+- **THEN** the title line is `*Deploy finished*` and the message contains no `#` heading prefix
 
 #### Scenario: Non-ASCII title
 
 - **WHEN** `PARSE_MODE` is `Markdown` and the title is `Grüße`
-- **THEN** the title line is `*GRÜSSE*`
+- **THEN** the title line is `*Grüße*`
 
 ### Requirement: Title markup follows the configured parse mode
 
 When `PARSE_MODE` is:
 
-- `Markdown` (legacy), the title line MUST be `*TITLE*`.
-- `MarkdownV2`, the title line MUST be `*TITLE*` with MarkdownV2 reserved
+- `Markdown` (legacy), the title line MUST be `*title*`.
+- `MarkdownV2`, the title line MUST be `*title*` with MarkdownV2 reserved
   characters escaped.
-- `HTML`, the title line MUST be `<b>TITLE</b>` with HTML special characters
+- `HTML`, the title line MUST be `<b>title</b>` with HTML special characters
   escaped.
-- any other value, including empty, the title line MUST be the plain uppercase
-  title with no markup.
+- any other value, including empty, the title line MUST be the plain title with
+  no markup.
 
 #### Scenario: MarkdownV2 title with reserved characters
 
 - **WHEN** `PARSE_MODE` is `MarkdownV2` and the title is `Release v1.0.1`
-- **THEN** the title line is `*RELEASE V1\.0\.1*`
+- **THEN** the title line is `*Release v1\.0\.1*`
 
 #### Scenario: HTML title with special characters
 
 - **WHEN** `PARSE_MODE` is `HTML` and the title is `Use <tag> & more`
-- **THEN** the title line is `<b>USE &lt;TAG&gt; &amp; MORE</b>`
+- **THEN** the title line is `<b>Use &lt;tag&gt; &amp; more</b>`
 
 #### Scenario: Unrecognized parse mode
 
 - **WHEN** `PARSE_MODE` is `PlainText` and the title is `Deploy finished`
-- **THEN** the title line is `DEPLOY FINISHED` with no markup characters
+- **THEN** the title line is `Deploy finished` with no markup characters
 
 ### Requirement: Title escaping prevents formatting failures
 
@@ -60,12 +60,12 @@ send succeeds.
 #### Scenario: Legacy Markdown escapes emphasis characters
 
 - **WHEN** `PARSE_MODE` is `Markdown` and the title is `Cost *increase*`
-- **THEN** the title line is `*COST \*INCREASE\**`
+- **THEN** the title line is `*Cost \*increase\**`
 
 #### Scenario: MarkdownV2 escapes all reserved characters
 
 - **WHEN** `PARSE_MODE` is `MarkdownV2` and the title is `Build #7 (ok)`
-- **THEN** every reserved character in the title (for example `#`, `(`, `)`) is prefixed with `\`
+- **THEN** the title line is `*Build \#7 \(ok\)*`
 
 ### Requirement: Body content is preserved verbatim
 
@@ -92,9 +92,9 @@ title line and the separating blank line.
 #### Scenario: Standard message
 
 - **WHEN** the title is `Deploy` and the body is `done` with `PARSE_MODE` `Markdown`
-- **THEN** the message text is `*DEPLOY*\n\ndone`
+- **THEN** the message text is `*Deploy*\n\ndone`
 
 #### Scenario: Empty body
 
 - **WHEN** the title is `Hi` and the body is empty with `PARSE_MODE` `Markdown`
-- **THEN** the message text is `*HI*\n\n`
+- **THEN** the message text is `*Hi*\n\n`
