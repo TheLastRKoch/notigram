@@ -45,7 +45,7 @@ async def send(message: Message) -> dict:
             detail="chat_id is required (set TELEGRAM_CHAT_ID or pass chat_id in the body)",
         )
 
-    text = format_message(message.title, message.body)
+    text = format_message(message.title, message.body, settings.parse_mode)
     try:
         payload = await send_message(
             settings.telegram_bot_token, chat_id, text, settings.parse_mode

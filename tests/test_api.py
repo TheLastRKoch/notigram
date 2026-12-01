@@ -32,7 +32,7 @@ def test_send_missing_chat_id(client):
     resp = client.post(
         "/send",
         json={"title": "t", "body": "b"},
-        headers={"X-API-Key": "test-key"},
+        headers={"X-API-Key": "test-api-key-0123456789"},
     )
     assert resp.status_code == 400
 
@@ -45,7 +45,7 @@ def test_send_ok(client, monkeypatch):
     resp = client.post(
         "/send",
         json={"title": "Deploy", "body": "done", "chat_id": "123"},
-        headers={"X-API-Key": "test-key"},
+        headers={"X-API-Key": "test-api-key-0123456789"},
     )
     assert resp.status_code == 200
     assert resp.json() == {"ok": True, "message_id": 42}

@@ -1,13 +1,35 @@
 """Telegram delivery helpers."""
 
+import html
+
 import httpx
 
 TELEGRAM_API_BASE = "https://api.telegram.org"
 
+MARKDOWN_V2_RESERVED = r"_*[]()~`>#+-=|{}.!"
+LEGACY_MARKDOWN_RESERVED = r"\*_`["
 
-def format_message(title: str, body: str) -> str:
-    """Format a notification as markdown: title as a level-1 heading, then body."""
-    return f"# {title}\n\n{body}"
+
+def _escape(text: str, characters: str) -> str:
+    for character in characters:
+        text = text.replace(character, f"\\{character}")
+    return text
+
+
+def render_title(title: str, parse_mode: str) -> str:
+    """Render the title as a bold label, preserving the title's casing."""
+    if parse_mode == "HTML":
+        return f"<b>{html.escape(title, quote=False)}</b>"
+    if parse_mode == "MarkdownV2":
+        return f"*{_escape(title, '\\' + MARKDOWN_V2_RESERVED)}*"
+    if parse_mode == "Markdown":
+        return f"*{_escape(title, LEGACY_MARKDOWN_RESERVED)}*"
+    return title
+
+
+def format_message(title: str, body: str, parse_mode: str = "Markdown") -> str:
+    """Render a bold uppercase title, a blank line, then the body unchanged."""
+    return f"{render_title(title, parse_mode)}\n\n{body}"
 
 
 async def send_message(bot_token: str, chat_id: str, text: str, parse_mode: str) -> dict:

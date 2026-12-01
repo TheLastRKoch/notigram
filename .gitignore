@@ -94,6 +94,8 @@ ipython_config.py
 
 # pyenv
 .python-version
+# This project pins its interpreter with uv, so track the file.
+!.python-version
 
 # pipenv
 #   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
