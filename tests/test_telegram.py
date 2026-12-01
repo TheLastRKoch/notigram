@@ -1,58 +1,64 @@
 from telegram import format_message
 
 
-def test_markdown_title_is_bold_and_uppercase():
-    assert format_message("Deploy", "done", "Markdown") == "*DEPLOY*\n\ndone"
+def test_markdown_title_is_bold_and_keeps_casing():
+    assert format_message("Deploy finished", "done", "Markdown") == "*Deploy finished*\n\ndone"
 
 
 def test_markdown_is_the_default_parse_mode():
-    assert format_message("Deploy", "done") == "*DEPLOY*\n\ndone"
+    assert format_message("Deploy finished", "done") == "*Deploy finished*\n\ndone"
 
 
 def test_empty_body_keeps_the_separator():
-    assert format_message("Hi", "", "Markdown") == "*HI*\n\n"
+    assert format_message("Hi", "", "Markdown") == "*Hi*\n\n"
 
 
-def test_non_ascii_title_uses_unicode_uppercase():
-    assert format_message("Grüße", "", "Markdown") == "*GRÜSSE*\n\n"
+def test_non_ascii_title_keeps_casing():
+    assert format_message("Grüße", "", "Markdown") == "*Grüße*\n\n"
 
 
 def test_legacy_markdown_title_escapes_emphasis_characters():
-    assert format_message("Cost *increase*", "b", "Markdown") == "*COST \\*INCREASE\\**\n\nb"
+    assert format_message("Cost *increase*", "b", "Markdown") == "*Cost \\*increase\\**\n\nb"
 
 
 def test_markdownv2_title_escapes_reserved_characters():
-    assert format_message("Release v1.0.1", "b", "MarkdownV2") == "*RELEASE V1\\.0\\.1*\n\nb"
+    assert format_message("Release v1.0.1", "b", "MarkdownV2") == "*Release v1\\.0\\.1*\n\nb"
 
 
 def test_markdownv2_title_escapes_hash_and_parentheses():
     assert (
         format_message("Build #7 (ok)", "b", "MarkdownV2")
-        == "*BUILD \\#7 \\(OK\\)*\n\nb"
+        == "*Build \\#7 \\(ok\\)*\n\nb"
     )
 
 
 def test_html_title_escapes_special_characters():
     assert (
         format_message("Use <tag> & more", "b", "HTML")
-        == "<b>USE &lt;TAG&gt; &amp; MORE</b>\n\nb"
+        == "<b>Use &lt;tag&gt; &amp; more</b>\n\nb"
     )
 
 
 def test_unknown_parse_mode_renders_plain_title():
-    assert format_message("Deploy finished", "b", "PlainText") == "DEPLOY FINISHED\n\nb"
+    assert format_message("Deploy finished", "b", "PlainText") == "Deploy finished\n\nb"
 
 
 def test_body_is_preserved_verbatim_in_markdownv2():
-    assert format_message("Title", "### Hey", "MarkdownV2") == "*TITLE*\n\n### Hey"
+    assert format_message("Title", "### Hey", "MarkdownV2") == "*Title*\n\n### Hey"
 
 
 def test_body_is_preserved_verbatim_in_markdown():
     assert (
         format_message("Title", "Service **released**", "Markdown")
-        == "*TITLE*\n\nService **released**"
+        == "*Title*\n\nService **released**"
     )
 
 
 def test_body_is_preserved_verbatim_in_html():
-    assert format_message("Title", "<raw> & stuff", "HTML") == "<b>TITLE</b>\n\n<raw> & stuff"
+    assert format_message("Title", "<raw> & stuff", "HTML") == "<b>Title</b>\n\n<raw> & stuff"
+
+
+def test_mixed_case_title_preserves_casing_and_emits_no_heading():
+    text = format_message("Deploy finished v1.2", "", "Markdown")
+    assert text == "*Deploy finished v1.2*\n\n"
+    assert not text.startswith("# ")

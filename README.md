@@ -17,11 +17,12 @@ curl -X POST http://localhost:8080/send \
   -d '{"title": "Deploy finished", "body": "Service **released** to prod."}'
 ```
 
-The `title` is rendered as a bold, uppercase label — `*DEPLOY FINISHED*` in
-`Markdown` and `MarkdownV2`, `<b>DEPLOY FINISHED</b>` in `HTML` — followed by a
-blank line and the `body` unchanged, using `parse_mode` from `PARSE_MODE`
-(default legacy `Markdown`). Telegram has no headings, so `#` is never emitted.
-`chat_id` may be passed in the body to override `TELEGRAM_CHAT_ID`.
+The `title` is rendered as a bold label with its casing preserved — `*Deploy
+finished*` in `Markdown` and `MarkdownV2`, `<b>Deploy finished</b>` in `HTML` —
+followed by a blank line and the `body` unchanged, using `parse_mode` from
+`PARSE_MODE` (default legacy `Markdown`). Telegram has no headings, so `#` is
+never emitted. `chat_id` may be passed in the body to override
+`TELEGRAM_CHAT_ID`.
 
 Callers own body escaping: with `MarkdownV2`, reserved characters such as
 `_ * [ ] ( ) ~ > # + - = | { } . !`, the backtick, and `\` must be escaped
