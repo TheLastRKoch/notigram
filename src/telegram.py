@@ -17,15 +17,14 @@ def _escape(text: str, characters: str) -> str:
 
 
 def render_title(title: str, parse_mode: str) -> str:
-    """Render the title as a bold, uppercase label for the given parse mode."""
-    label = title.upper()
+    """Render the title as a bold label, preserving the title's casing."""
     if parse_mode == "HTML":
-        return f"<b>{html.escape(label, quote=False)}</b>"
+        return f"<b>{html.escape(title, quote=False)}</b>"
     if parse_mode == "MarkdownV2":
-        return f"*{_escape(label, '\\' + MARKDOWN_V2_RESERVED)}*"
+        return f"*{_escape(title, '\\' + MARKDOWN_V2_RESERVED)}*"
     if parse_mode == "Markdown":
-        return f"*{_escape(label, LEGACY_MARKDOWN_RESERVED)}*"
-    return label
+        return f"*{_escape(title, LEGACY_MARKDOWN_RESERVED)}*"
+    return title
 
 
 def format_message(title: str, body: str, parse_mode: str = "Markdown") -> str:
