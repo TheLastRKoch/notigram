@@ -1,6 +1,8 @@
 FROM python:3.14-alpine AS builder
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.10-alpine /uv /uvx /bin/
+# The plain (distroless) tag holds /uv and /uvx; the -alpine tag is a full
+# Alpine image with uv at /usr/local/bin/uv.
+COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /uvx /bin/
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
