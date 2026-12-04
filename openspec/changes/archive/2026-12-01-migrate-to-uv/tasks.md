@@ -12,7 +12,7 @@
 
 ## 3. Container build
 
-- [x] 3.1 Rewrite the `Dockerfile` around uv on Alpine: `python:3.14-alpine` for builder and runtime, uv binary copied from the pinned `ghcr.io/astral-sh/uv:<version>-alpine` image, `UV_COMPILE_BYTECODE=1`, `UV_LINK_MODE=copy`, `UV_PYTHON_DOWNLOADS=0`, `uv sync --frozen --no-dev`, venv copied to `/app/.venv`, `src/` copied to `/app`, non-root user created with `adduser -D -u 10001 appuser`, port `8080`, `uvicorn` on `PATH`. Verify with `docker build -t notigram:uv .` and a run where `curl -sf localhost:8080/health` returns 200 (requires Docker access).
+- [x] 3.1 Rewrite the `Dockerfile` around uv on Alpine: `python:3.14-alpine` for builder and runtime, uv binary copied from the pinned distroless `ghcr.io/astral-sh/uv:<version>` image (`/uv` and `/uvx`; the `-alpine` tag is a full OS image and does not expose those paths), `UV_COMPILE_BYTECODE=1`, `UV_LINK_MODE=copy`, `UV_PYTHON_DOWNLOADS=0`, `uv sync --frozen --no-dev`, venv copied to `/app/.venv`, `src/` copied to `/app`, non-root user created with `adduser -D -u 10001 appuser`, port `8080`, `uvicorn` on `PATH`. Verify with `docker build -t notigram:uv .` and a run where `curl -sf localhost:8080/health` returns 200 (requires Docker access).
 - [x] 3.2 Update `.dockerignore` so `pyproject.toml`, `uv.lock`, and `.python-version` stay in the build context while `.venv`, uv caches, `.git`, `.pytest_cache`, `tests`, and `openspec` are excluded. Verify a clean `docker build` still succeeds and `grep -rn "requirements" Dockerfile .dockerignore` finds no stale references.
 
 ## 4. Documentation and validation

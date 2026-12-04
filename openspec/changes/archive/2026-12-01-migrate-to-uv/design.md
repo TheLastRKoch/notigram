@@ -33,13 +33,16 @@ so the image lags the environment the app is actually tested on.
    imported from the copied `src/` directory, so `uv sync --frozen --no-dev`
    only installs dependencies. Alternatives: a `hatchling`/`uv_build` backend
    with a `src/` layout (more moving parts for no benefit) — rejected.
-3. **Copy the uv binary from the official Alpine image in the builder stage.**
-   Pin an explicit `ghcr.io/astral-sh/uv:<version>-alpine` tag (the musl build
-   that matches the Alpine runtime; the default Debian-based tag targets glibc),
-   set `UV_COMPILE_BYTECODE=1`, `UV_LINK_MODE=copy`, and `UV_PYTHON_DOWNLOADS=0`
-   so the container always uses the base image interpreter. Alternative:
-   `pip install uv` — rejected because it bootstraps through pip and is slower
-   and less reproducible.
+3. **Copy the uv binary from the official distroless image in the builder stage.**
+   Pin an explicit `ghcr.io/astral-sh/uv:<version>` tag: the plain tag is the
+   distroless image whose statically linked `uv` and `uvx` live at `/`, so it is
+   the only variant usable as a `COPY --from` source. The `-alpine`/`-debian`
+   suffixed tags are full OS images that place the binaries in
+   `/usr/local/bin`, so `COPY --from=...:0.13.10-alpine /uv /uvx /bin/` fails
+   with `"/uv": not found`. Set `UV_COMPILE_BYTECODE=1`, `UV_LINK_MODE=copy`,
+   and `UV_PYTHON_DOWNLOADS=0` so the container always uses the base image
+   interpreter. Alternative: `pip install uv` — rejected because it bootstraps
+   through pip and is slower and less reproducible.
 4. **Move pytest configuration into `[tool.pytest.ini_options]`** and delete
    `pytest.ini`, so all tooling config lives in `pyproject.toml`. The values
    (`pythonpath = ["src"]`, `testpaths = ["tests"]`) are preserved.
